@@ -1,5 +1,6 @@
-import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
 import { mkdirSync, rmSync } from "node:fs";
+import type { Client } from "@libsql/client";
 import { createDatabase, runMigrations, type Database } from "@/db/client";
 import {
   UserError,
@@ -21,14 +22,18 @@ import { campaignInput, clipInput } from "@/lib/validation";
 const dir = `.test-dbs/run-${process.pid}`;
 mkdirSync(dir, { recursive: true });
 let db: Database;
+let client: Client;
 let n = 0;
 
 beforeEach(async () => {
-  ({ db } = createDatabase(`file:${dir}/test-${n++}.db`));
+  ({ db, client } = createDatabase(`file:${dir}/test-${n++}.db`));
   await runMigrations(db);
 });
 
-afterAll(() => rmSync(dir, { recursive: true, force: true }));
+// Close each connection: Windows won't delete a database file that's still open.
+afterEach(() => client.close());
+
+afterAll(() => rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
 
 const newCampaign = (overrides = {}) =>
   createCampaign(

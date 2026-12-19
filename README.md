@@ -1,5 +1,7 @@
 # ClipTrack
 
+[![CI](https://github.com/ZEMPYX/cliptrack/actions/workflows/ci.yml/badge.svg)](https://github.com/ZEMPYX/cliptrack/actions/workflows/ci.yml)
+
 A dashboard for clippers. Log the clipping campaigns you're on, the clips you post for each one, and their view counts over time. ClipTrack works out what you've earned, what's still pending review, and how close each clip is to paying out.
 
 ![Dashboard](docs/dashboard.png)

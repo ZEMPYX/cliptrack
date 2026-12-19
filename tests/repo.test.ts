@@ -1,5 +1,5 @@
-import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
-import { mkdirSync, rmSync } from "node:fs";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { mkdirSync } from "node:fs";
 import type { Client } from "@libsql/client";
 import { createDatabase, runMigrations, type Database } from "@/db/client";
 import {
@@ -16,10 +16,12 @@ import {
   setClipStatus,
 } from "@/lib/repo";
 import { campaignInput, clipInput } from "@/lib/validation";
+import { TEST_DB_DIR } from "./global-setup";
 
 // A fresh on-disk database per test (libSQL transactions don't work on :memory:).
 // Relative "file:" URLs work the same on Windows, macOS and Linux; absolute ones don't.
-const dir = `.test-dbs/run-${process.pid}`;
+// tests/global-setup.ts deletes these files before and after the run.
+const dir = `${TEST_DB_DIR}/run-${process.pid}`;
 mkdirSync(dir, { recursive: true });
 let db: Database;
 let client: Client;
@@ -30,10 +32,7 @@ beforeEach(async () => {
   await runMigrations(db);
 });
 
-// Close each connection: Windows won't delete a database file that's still open.
 afterEach(() => client.close());
-
-afterAll(() => rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
 
 const newCampaign = (overrides = {}) =>
   createCampaign(
